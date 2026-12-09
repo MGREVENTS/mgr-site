@@ -477,21 +477,22 @@ const PH=[
 const TEAM=['Raphaël','Nicolas','Dorian'];
 const defWho=w=>w==='Les trois'?TEAM.slice():TEAM.filter(n=>w.includes(n));
 const PLAN={};PH.forEach((p,pi)=>p.it.forEach((it,ii)=>{PLAN['t'+pi+'-'+ii]={who:defWho(it[4]),done:false}}));
-try{Object.assign(PLAN,JSON.parse(localStorage.getItem('checkin-plan')||'{}'))}catch(e){}
+try{const L=JSON.parse(localStorage.getItem('checkin-plan')||'{}');Object.keys(L).forEach(k=>{const v=L[k];if(v&&Array.isArray(v.who))PLAN[k]={who:v.who,done:!!v.done,ts:+v.ts||0}})}catch(e){}
 $('phases').innerHTML=PH.map((p,pi)=>`<div class="ph"><header><h3>${p.t}</h3><span>${p.s}</span></header>${p.it.map(([d,j,t,ul,w,k],ii)=>`<div class="it${k?' key':''}" data-id="t${pi}-${ii}"><div class="d">${d}<small>${j}</small></div><div><p>${esc(t)}</p>${ul.length?`<ul>${ul.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}</div><div class="w">${TEAM.map(n=>`<label class="who"><input type="checkbox" data-n="${n}">${n}</label>`).join('')}<label class="who done"><input type="checkbox" data-n="__done">Fait</label></div></div>`).join('')}</div>`).join('');
 function paintPlan(){document.querySelectorAll('.it[data-id]').forEach(r=>{const v=PLAN[r.dataset.id]||{who:[],done:false};r.querySelectorAll('input').forEach(c=>{c.checked=c.dataset.n==='__done'?!!v.done:v.who.includes(c.dataset.n)});r.classList.toggle('isdone',!!v.done)})}
 paintPlan();
-const planSave=id=>{try{localStorage.setItem('checkin-plan',JSON.stringify(PLAN))}catch(e){};if(DB)DB.doc('plan/'+id).set(PLAN[id]).catch(()=>{})};
+const planStore=()=>{try{localStorage.setItem('checkin-plan',JSON.stringify(PLAN))}catch(e){}};
+const planSave=id=>{const v=PLAN[id];planStore();if(!DB)return;v.p=(v.p||0)+1;DB.doc('plan/'+id).set({who:v.who.slice(),done:v.done}).then(o=>{if(o&&o.ts)v.ts=Math.max(v.ts||0,o.ts)}).catch(()=>{}).finally(()=>{v.p--;planStore()})};
 $('phases').addEventListener('change',e=>{const c=e.target;if(c.type!=='checkbox')return;const id=c.closest('.it').dataset.id;const v=PLAN[id]||(PLAN[id]={who:[],done:false});
  if(c.dataset.n==='__done')v.done=c.checked;else{v.who=v.who.filter(n=>n!==c.dataset.n);if(c.checked)v.who.push(c.dataset.n)}paintPlan();planSave(id)});
 const syncEl=$('sync');const setSync=t=>{syncEl.textContent=t};
 setSync('Enregistré sur cet appareil. Le partage en ligne se connecte…');
 let lastLocal=0;
 (async()=>{let first;try{const r=await fetch('/api/checkin-state',{cache:'no-store'});if(r.status===401){location.reload();return}if(!r.ok){setSync('Partage pas encore activé : les changements restent sur cet appareil.');return}first=await r.json()}catch(e){setSync('Hors ligne : les changements restent sur cet appareil.');return}
- const put=body=>fetch('/api/checkin-state',{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify(body)}).then(r=>{if(!r.ok)throw 0;setSync('En ligne : enregistré pour toute l\'équipe.')}).catch(()=>setSync('Enregistrement en ligne impossible pour le moment.'));
+ const put=body=>fetch('/api/checkin-state',{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify(body)}).then(async r=>{if(!r.ok)throw 0;setSync('En ligne : enregistré pour toute l\'équipe.');return r.json()}).catch(e=>{setSync('Enregistrement en ligne impossible pour le moment.');throw e});
  DB={doc:p=>({set:o=>{lastLocal=Date.now();return p==='config/current'?put({config:o}):put({planId:p.split('/')[1],value:o})}})};
- const apply=st=>{if(!st)return;if(st.plan)Object.keys(st.plan).forEach(k=>{const v=st.plan[k];PLAN[k]={who:Array.isArray(v.who)?v.who.filter(n=>TEAM.includes(n)):[],done:!!v.done}});paintPlan();
-  if(st.config&&Date.now()-lastLocal>6000){let ch=false;SHARED.forEach(k=>{if(k in st.config&&typeof st.config[k]===typeof DEF[k]&&S[k]!==st.config[k]){S[k]=st.config[k];ch=true}});if(ch){lastCfg=JSON.stringify(Object.fromEntries(SHARED.map(k=>[k,S[k]])));load();render()}}};
+ const apply=st=>{if(!st)return;if(st.plan){Object.keys(st.plan).forEach(k=>{const v=st.plan[k],cur=PLAN[k],lt=cur&&cur.ts?cur.ts:0;if((cur&&cur.p>0)||(+v.ts||0)<lt)return;PLAN[k]={who:Array.isArray(v.who)?v.who.filter(n=>TEAM.includes(n)):[],done:!!v.done,ts:+v.ts||0}});planStore()}paintPlan();
+  if(st.config&&Date.now()-lastLocal>30000){let ch=false;SHARED.forEach(k=>{if(k in st.config&&typeof st.config[k]===typeof DEF[k]&&S[k]!==st.config[k]){S[k]=st.config[k];ch=true}});if(ch){lastCfg=JSON.stringify(Object.fromEntries(SHARED.map(k=>[k,S[k]])));load();render()}}};
  apply(first);setSync('En ligne : flyer et rétroplanning partagés avec l\'équipe.');
  setInterval(async()=>{if(document.hidden)return;try{const r=await fetch('/api/checkin-state',{cache:'no-store'});if(r.ok)apply(await r.json())}catch(e){}},12000);
 })();
