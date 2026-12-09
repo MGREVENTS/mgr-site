@@ -97,6 +97,10 @@ button,select,input,textarea{font:inherit;font-size:16px;color:inherit}
         <div class="f"><label for="close">Fermeture</label><input id="close" maxlength="5"></div>
       </div>
 
+      <h3>Tableau des départs — les vols suivants</h3>
+      <p class="hint">Les lignes sous le vol du jour sur le gabarit « Départs ». Laisse vide pour la proposition automatique (affichée en gris). La Story montre les 4 lignes, le Post et le Shotgun les 3 premières.</p>
+      <div id="nextrows"></div>
+
       <h3>À bord</h3>
       <div class="f"><label for="dj">DJ</label>
         <input id="dj" list="djl" maxlength="30" autocomplete="off"><datalist id="djl"><option value="DJ NY AINA"><option value="DJ SEVEN"><option value="DJ NY AINA × DJ SEVEN"></datalist></div>
@@ -206,13 +210,13 @@ const DEST=[
  {k:'buenosaires',n:'Buenos Aires',city:'BUENOS AIRES',code:'EZE',lm:'bigben',sky:['#0c4a6e','#1d4ed8'],sound:'Cumbia, cuarteto & Latin hits'}
 ];
 const FMT={story:[1080,1920],post:[1080,1350],shotgun:[1920,1080]};
-const DEF={tpl:'valise',fmt:'story',dest:'newyork',city:'NEW YORK',code:'JFK',sound:'Hip-Hop & R&B classics',date:'2026-12-22',flight:'',open:'23:00',close:'06:00',dj:'DJ NY AINA',mc:'',offerOn:true,offer:'5 GIRLS = 1 FREE BOTTLE',freeOn:true,idOn:true};
+const DEF={tpl:'valise',fmt:'story',dest:'newyork',city:'NEW YORK',code:'JFK',sound:'Hip-Hop & R&B classics',date:'2026-12-22',flight:'',open:'23:00',close:'06:00',dj:'DJ NY AINA',mc:'',offerOn:true,offer:'5 GIRLS = 1 FREE BOTTLE',freeOn:true,idOn:true,n1d:'',n1c:'',n2d:'',n2c:'',n3d:'',n3c:'',n4d:'',n4c:''};
 let S={...DEF};try{Object.assign(S,JSON.parse(localStorage.getItem('checkin-gen5')||'{}'))}catch(e){}
 let PHOTO=null;
 const $=id=>document.getElementById(id);
 const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let DB=null;const cuse=n=>(window.claude&&window.claude.use?Promise.resolve(window.claude.use(n)):Promise.resolve(null)).catch(()=>null);
-const SHARED=['tpl','fmt','dest','city','code','sound','date','flight','open','close','dj','mc','offerOn','offer','freeOn','idOn'];let cfgT=null,lastCfg='';
+const SHARED=['tpl','fmt','dest','city','code','sound','date','flight','open','close','dj','mc','offerOn','offer','freeOn','idOn','n1d','n1c','n2d','n2c','n3d','n3c','n4d','n4c'];let cfgT=null,lastCfg='';
 const save=()=>{try{localStorage.setItem('checkin-gen5',JSON.stringify(S))}catch(e){}
  if(DB){const o={};SHARED.forEach(k=>o[k]=S[k]);const j=JSON.stringify(o);if(j===lastCfg)return;clearTimeout(cfgT);cfgT=setTimeout(()=>{lastCfg=j;DB.doc('config/current').set(o).catch(()=>{})},900)}};
 
@@ -244,13 +248,14 @@ const dest=()=>DEST.find(d=>d.k===S.dest)||DEST[0];
 const pre=(v,p)=>v.split(/\s*[×x+&]\s*(?=\S)/i).map(t=>t.trim()).filter(Boolean).map(t=>new RegExp('^'+p+'\\b','i').test(t)?t.toUpperCase():p+' '+t.toUpperCase()).join(' × ');
 const djName=()=>{const d=(S.dj||'').trim();const m=(S.mc||'').trim();return [d?pre(d,'DJ'):'',m?pre(m,'MC'):''].filter(Boolean).join(' · ')||'DJ';};
 const flightNo=()=>(S.flight||autoFlight(pd(S.date)));
+const nextAuto=i=>{const fn=+flightNo(),city=(S.city||dest().city).toUpperCase(),others=DEST.filter(d=>d.city!==city&&d.k!=='paris2'&&d.k!=='paris');const o=others[(i*3+fn)%others.length];const d=new Date(pd(S.date));d.setDate(d.getDate()+7*i);return{d,city:o.city,fl:String(fn+i).padStart(3,'0')}};
 
 /* ---------- briques ---------- */
 function flap(txt,maxW,{h=150,c,ratio=.75,gap=8}={}){
  const ch=[...String(txt).toUpperCase()];const n=ch.length;let w=Math.min(h*ratio,(maxW-(n-1)*gap)/n);let hh=Math.min(h,w/ratio);
  return`<div class="flap" style="--w:${w}px;--h:${hh}px;--fs:${hh*.78}px;--g:${gap}px;${c?`--c:${c}`:''}">${ch.map(x=>x===' '?'<span class="sp"></span>':`<span>${esc(x)}</span>`).join('')}</div>`}
 const logo=(w=940,h=150)=>flap('CHECK-IN',w,{h});
-const ofs=(max,w)=>Math.floor(Math.min(max,w/(Math.max(1,(S.offer||'').length)*.6)));
+const ofs=(max,w)=>Math.floor(Math.min(max,w/(Math.max(1,(S.offer||'').length)*.64)));
 function tick(y,rot,fs=96){return S.offerOn&&S.offer?`<div class="tick" style="top:${y}px;transform:rotate(${rot}deg);font-size:${ofs(fs,980)}px;padding:6px 0">${esc(S.offer)}</div>`:''}
 function info(){const d=pd(S.date);return{dd:DAYS[d.getDay()],dm:p2(d.getDate())+'.'+p2(d.getMonth()+1),long:`${DAYL[d.getDay()]} ${d.getDate()} ${MON[d.getMonth()]}`,hrs:`${fh(S.open)} – ${fh(S.close)}`}}
 function foot(){const l=[];if(S.freeOn)l.push('FREE ENTRY BEFORE 00:30 · SHOTGUN LINK IN BIO');if(S.idOn)l.push('ID REQUIRED · 18+');return l}
@@ -282,7 +287,7 @@ T.valise=(W,H)=>{const D=dest(),I=info(),sm=H<1500,f=foot();const ph=PHOTOS[D.k]
   <div class="trk" style="font-size:24px;color:#7e1d1d;letter-spacing:.2em">${esc(S.sound||D.sound)}</div>
   <div>${flap('CHECK-IN',650,{h:112,gap:6})}</div>
   <div style="font-size:38px;line-height:1.2">Your Tuesday rendez-vous<br>with the world</div>
-  ${S.offerOn&&S.offer?`<span style="display:inline-block;transform:rotate(-3deg);background:#0b0b0b;color:#ffb000;font:${ofs(56,620)}px VT323,monospace;padding:8px 22px;text-shadow:0 0 12px rgba(255,176,0,.7);border-radius:6px;white-space:nowrap;box-shadow:0 10px 24px rgba(0,0,0,.35);margin-top:6px">${esc(S.offer)}</span>`:''}
+  ${S.offerOn&&S.offer?`<span style="display:inline-block;transform:rotate(-3deg);background:#0b0b0b;color:#ffb000;font:700 ${ofs(56,620)}px 'JetBrains Mono',monospace;padding:8px 22px;text-shadow:0 0 12px rgba(255,176,0,.7);border-radius:6px;white-space:nowrap;box-shadow:0 10px 24px rgba(0,0,0,.35);margin-top:6px">${esc(S.offer)}</span>`:''}
  </div>
  <div class="abs" style="right:90px;top:0;bottom:0;width:640px;display:flex;flex-direction:column;justify-content:center;gap:18px">
   <div><div class="trk" style="font-size:22px">On board</div><div style="font-size:60px;font-weight:800;line-height:1.05;margin-top:6px">${esc(djName())}</div></div>
@@ -299,7 +304,7 @@ T.valise=(W,H)=>{const D=dest(),I=info(),sm=H<1500,f=foot();const ph=PHOTOS[D.k]
   <div style="margin-top:16px">${logo(920,sm?126:150)}</div>
   ${ph&&H<1500&&S.offerOn&&S.offer?'':`<div style="font-size:${sm?34:40}px;margin-top:16px;line-height:1.15">Your Tuesday rendez-vous<br>with the world</div>`}</div>
  ${ph?'':`<div class="abs" style="left:${(W-sw)/2}px;top:${st}px;width:${sw}px;height:${sh}px">${suitcase()}</div>`}
- ${S.offerOn&&S.offer?`<div class="abs ctr" style="top:${ph?(H<1500?232:st+sh+H*.012):st+sh*.16}px"><span style="display:inline-block;transform:rotate(-3deg);background:#0b0b0b;color:#ffb000;font:${ofs(sm?52:64,760)}px VT323,monospace;padding:8px 24px;text-shadow:0 0 12px rgba(255,176,0,.7);border-radius:6px;white-space:nowrap;box-shadow:0 10px 24px rgba(0,0,0,.35)">${esc(S.offer)}</span></div>`:''}
+ ${S.offerOn&&S.offer?`<div class="abs ctr" style="top:${ph?(H<1500?232:st+sh+H*.012):st+sh*.16}px"><span style="display:inline-block;transform:rotate(-3deg);background:#0b0b0b;color:#ffb000;font:700 ${ofs(sm?52:64,760)}px 'JetBrains Mono',monospace;padding:8px 24px;text-shadow:0 0 12px rgba(255,176,0,.7);border-radius:6px;white-space:nowrap;box-shadow:0 10px 24px rgba(0,0,0,.35)">${esc(S.offer)}</span></div>`:''}
  <div class="abs" style="left:60px;right:60px;bottom:${sm?36:80}px">
   <div style="text-align:center;font-size:28px;margin-bottom:14px" class="trk">On board · <b style="letter-spacing:.06em">${esc(djName())}</b></div>
   <div style="background:#0d0d0d;color:#f2f2ee;border-radius:22px;padding:22px 30px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:20px;font-size:28px">
@@ -339,11 +344,11 @@ T.board=(W,H)=>{const D=dest(),I=info(),f=foot(),G=GEO.board[S.fmt],bg=BGS.board
  const line=(t,c,fl,rm)=>n>=30?`${t} ${c.padEnd(14).slice(0,14)} ${fl} ${rm}`:`${t} ${c.padEnd(13).slice(0,13)} ${fl}`;
  const rows=G.rows.map((r,i)=>{if(i===0)return[line(S.open,city,flightNo(),'BOARD'),'#ffb000'];
   if(i===G.rows.length-1)return[(n>=30&&djName().length<=20?'ON BOARD  ':'')+djName().replace(' · ','  '),'#f2f2ee'];
-  const o=others[(i*3+fn)%others.length];const d=new Date(pd(S.date));d.setDate(d.getDate()+7*i);
-  return[line(p2(d.getDate())+'.'+p2(d.getMonth()+1),o.city,String(fn+i).padStart(3,'0'),'SOON '),'#e8e6df']});
+  const x=nextAuto(i),nd=S['n'+i+'d'],nc=(S['n'+i+'c']||'').trim().toUpperCase();const d=nd?pd(nd):x.d;
+  return[line(p2(d.getDate())+'.'+p2(d.getMonth()+1),nc||x.city,nd?autoFlight(d):x.fl,'SOON '),'#e8e6df']});
  const cells=rows.map(([s,c],i)=>boardRow(s,G,G.rows[i],c)).join('');
  const hdr=G.hdr?`<div class="abs" style="left:${G.x0+6}px;right:${W-(G.x0+G.n*G.p)+6}px;top:${G.hdr[0]}px;height:${G.hdr[1]-G.hdr[0]}px;display:flex;justify-content:space-between;align-items:center;font:700 ${Math.round(Math.min((G.hdr[1]-G.hdr[0])*.26,W*.026))}px 'JetBrains Mono',monospace;letter-spacing:.22em;color:#f2f2ee;white-space:nowrap"><span style="display:flex;align-items:center;gap:14px">${plane(Math.round((G.hdr[1]-G.hdr[0])*.4),'#ffb000')}DEPARTURES</span><span style="color:#ffb000">CHECK-IN AIRLINES</span></div>`:'';
- const offer=(fs,w)=>S.offerOn&&S.offer?`<span style="display:inline-block;background:#050505;border:3px solid #2a2a2a;color:#ffb000;font:${ofs(fs,w)}px VT323,monospace;padding:4px 22px;text-shadow:0 0 14px rgba(255,176,0,.7);white-space:nowrap">${esc(S.offer)}</span>`:'';
+ const offer=(fs,w)=>S.offerOn&&S.offer?`<span style="display:inline-block;background:#050505;border:3px solid #2a2a2a;color:#ffb000;font:700 ${ofs(fs,w)}px 'JetBrains Mono',monospace;padding:4px 22px;text-shadow:0 0 14px rgba(255,176,0,.7);white-space:nowrap">${esc(S.offer)}</span>`:'';
  const foots=(fs,al='center')=>f.map(x=>`<div style="font-size:${fs}px;letter-spacing:.1em;opacity:.8;margin-top:8px;text-align:${al}">${x}</div>`).join('');
  let ov='';
  if(S.fmt==='story'){ov=`<div class="abs" style="inset:0;background:linear-gradient(180deg,rgba(0,0,0,.65),rgba(0,0,0,0) 21%,rgba(0,0,0,0) 57%,rgba(0,0,0,.82) 72%,rgba(0,0,0,.9))"></div>
@@ -402,7 +407,7 @@ T.pass=(W,H)=>{const D=dest(),I=info(),G=GEO.pass[S.fmt],bg=BGS.pass[S.fmt],s=G.
 /* ---------- rendu ---------- */
 const stage=$('stage'),holder=$('holder'),wrap=$('wrap');
 function render(){const[W,H]=FMT[S.fmt];if(!['valise','board','pass'].includes(S.tpl))S.tpl='valise';const tp=S.tpl;stage.innerHTML=T[tp](W,H);fit();
- const fl=flightNo();$('flighthint').textContent=S.flight?`Numéro saisi à la main (auto : ${autoFlight(pd(S.date))}).`:`Calculé depuis le Flight 016 du 8 décembre : vol ${fl}.`;
+ if(typeof nextHints==='function')nextHints();const fl=flightNo();$('flighthint').textContent=S.flight?`Numéro saisi à la main (auto : ${autoFlight(pd(S.date))}).`:`Calculé depuis le Flight 016 du 8 décembre : vol ${fl}.`;
  $('dims').textContent=`${W} × ${H} px · Flight ${fl} · ${info().long}`;
  document.querySelectorAll('#tpl button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.v===tp);b.disabled=false;b.style.opacity=b.disabled?.4:1});
  document.querySelectorAll('#fmt button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.fmt));
@@ -412,13 +417,16 @@ new ResizeObserver(fit).observe(wrap);
 
 /* ---------- contrôles ---------- */
 $('dest').innerHTML=`<optgroup label="Destinations">${DEST.filter(d=>PHOTOS[d.k]).map(d=>`<option value="${d.k}">${esc(d.n)}</option>`).join('')}</optgroup>${DEST.some(d=>!PHOTOS[d.k])?`<optgroup label="Photo à générer">${DEST.filter(d=>!PHOTOS[d.k]).map(d=>`<option value="${d.k}">${esc(d.n)}</option>`).join('')}</optgroup>`:''}`;
-const ids=['dest','city','code','sound','date','flight','open','close','dj','mc','offer'];
+$('nextrows').innerHTML=[1,2,3,4].map(i=>`<div class="row2"><div class="f"><label for="n${i}d">Vol ${i} · date</label><input id="n${i}d" type="date"></div><div class="f"><label for="n${i}c">Vol ${i} · ville</label><input id="n${i}c" list="citiesl" maxlength="14" autocomplete="off"></div></div>`).join('')+`<datalist id="citiesl">${[...new Set(DEST.map(d=>d.city))].map(c=>`<option value="${esc(c)}">`).join('')}</datalist>`;
+function nextHints(){[1,2,3,4].forEach(i=>{const x=nextAuto(i);$('n'+i+'c').placeholder=x.city;$('n'+i+'d').title='Auto : '+p2(x.d.getDate())+'.'+p2(x.d.getMonth()+1)})}
+const ids=['dest','city','code','sound','date','flight','open','close','dj','mc','offer','n1d','n1c','n2d','n2c','n3d','n3c','n4d','n4c'];
 const checks=['offerOn','freeOn','idOn'];
 function load(){ids.forEach(i=>$(i).value=S[i]??'');checks.forEach(i=>$(i).checked=!!S[i])}
 load();
 ids.forEach(i=>$(i).addEventListener('input',()=>{S[i]=$(i).value;
  if(i==='dest'){const d=dest();S.city=d.city;S.code=d.code;S.sound=d.sound;$('city').value=d.city;$('code').value=d.code;$('sound').value=d.sound}
  if(i==='code'){S.code=S.code.toUpperCase()}
+ if(/^n\dc$/.test(i)){S[i]=S[i].toUpperCase();$(i).value=S[i]}
  if(i==='flight'){S.flight=S.flight.replace(/\D/g,'').slice(0,3);$('flight').value=S.flight}
  render()}));
 checks.forEach(i=>$(i).addEventListener('change',()=>{S[i]=$(i).checked;render()}));
