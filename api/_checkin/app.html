@@ -36,6 +36,7 @@ button,select,input,textarea{font:inherit;font-size:16px;color:inherit}
 </style>
 <header class="band top" style="padding-bottom:0">
   <div>
+    <img id="toplogo" alt="CHECK-IN" style="display:block;width:min(420px,78vw);height:auto;margin:0 0 14px;filter:drop-shadow(0 8px 20px rgba(0,0,0,.25))">
     <h1>Check-in, chaque mardi est un vol</h1>
     <p>Choisis la destination, la date et le DJ : le flyer se recompose tout seul, dans l'univers déjà posé sur @checkin.paris. Exporte ensuite en story, en post ou en carré.</p>
   </div>
@@ -60,6 +61,7 @@ button,select,input,textarea{font:inherit;font-size:16px;color:inherit}
 .btns{display:flex;flex-wrap:wrap;gap:8px}
 .btn{min-height:46px;padding:10px 18px;border-radius:12px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:700;cursor:pointer}
 .btn.ghost{background:transparent;color:var(--ink)}
+a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .stagewrap{background:repeating-conic-gradient(light-dark(#e4e2dc,#191919) 0 25%,light-dark(#dcdad3,#161616) 0 50%) 0 0/24px 24px;border:1px solid var(--line);border-radius:18px;padding:18px;display:grid;place-items:center;overflow:hidden}
 .stage{position:relative;transform-origin:top left}
 .meta{display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:space-between;align-items:center;margin:12px 2px 0;font-size:14px;color:var(--mute)}
@@ -121,6 +123,7 @@ button,select,input,textarea{font:inherit;font-size:16px;color:inherit}
       <div class="stagewrap" id="wrap"><div id="holder"><div class="stage" id="stage"></div></div></div>
       <div class="meta"><span id="dims"></span>
         <div class="btns"><button type="button" class="btn ghost" id="cap">Copier la légende</button><button type="button" class="btn" id="exp">Exporter en PNG</button></div>
+        <div class="btns"><a class="btn ghost" id="logosvg" download="CHECK-IN_logo_officiel.svg">Logo SVG</a><a class="btn ghost" id="logopng" download="CHECK-IN_logo_officiel_HD.png">Logo PNG HD</a></div>
       </div>
     </div>
   </div>
@@ -380,7 +383,7 @@ T.pass=(W,H)=>{const D=dest(),I=info(),G=GEO.pass[S.fmt],bg=BGS.pass[S.fmt],s=G.
  const printed=`mix-blend-mode:multiply;opacity:.9;filter:blur(.4px)`;
  const stamp=S.offerOn&&S.offer?`<div class="abs" style="right:${16*s}px;bottom:${30*s}px;transform:rotate(-6deg);transform-origin:center;mix-blend-mode:multiply;opacity:.82;filter:blur(.45px)"><div style="border:${3*s}px solid #b0261c;outline:${1.5*s}px solid #b0261c;outline-offset:${3*s}px;padding:${5*s}px ${12*s}px;font:800 ${Math.min(22,500/Math.max(10,S.offer.length))*s}px ${M};letter-spacing:.06em;color:#b0261c;white-space:nowrap;text-transform:uppercase">${esc(S.offer)}</div></div>`:'';
  const ticket=`<div class="abs" style="left:${G.x}px;top:${G.y}px;width:${G.w}px;height:${G.h}px">
-  <div class="abs" style="left:${26*s}px;top:0;width:${G.dv-40*s}px;height:${G.hd}px;display:flex;align-items:center;gap:${14*s}px;mix-blend-mode:screen;opacity:.88;filter:blur(.35px)"><span style="font:800 ${28*s}px ${M};letter-spacing:.18em;color:#efe9dc;border:${2*s}px solid #efe9dc;padding:${2*s}px ${10*s}px">CHECK-IN</span><span style="font:700 ${17*s}px ${M};letter-spacing:.35em;color:#efe9dc">AIRLINES</span></div>
+  <div class="abs" style="left:${26*s}px;top:0;width:${G.dv-40*s}px;height:${G.hd}px;display:flex;align-items:center;gap:${14*s}px;mix-blend-mode:screen;opacity:.88;filter:blur(.35px)"><img src="${LOGO_SVG}" alt="CHECK-IN" style="height:${40*s}px;width:auto;mix-blend-mode:normal;opacity:1"><span style="font:700 ${17*s}px ${M};letter-spacing:.35em;color:#efe9dc">AIRLINES</span></div>
   <div class="abs" style="left:${G.dv}px;right:0;top:0;height:${G.hd}px;display:grid;place-items:center;font:700 ${15*s}px ${M};letter-spacing:.26em;color:#e0a640;mix-blend-mode:screen;opacity:.88;filter:blur(.35px)">BOARDING PASS</div>
   <div class="abs" style="left:${34*s}px;top:${G.hd+22*s}px;width:${G.dv-62*s}px;bottom:${18*s}px">
    <div class="abs" style="inset:0;display:flex;flex-direction:column;justify-content:space-between;${printed}">
@@ -419,6 +422,8 @@ new ResizeObserver(fit).observe(wrap);
 $('dest').innerHTML=`<optgroup label="Destinations">${DEST.filter(d=>PHOTOS[d.k]).map(d=>`<option value="${d.k}">${esc(d.n)}</option>`).join('')}</optgroup>${DEST.some(d=>!PHOTOS[d.k])?`<optgroup label="Photo à générer">${DEST.filter(d=>!PHOTOS[d.k]).map(d=>`<option value="${d.k}">${esc(d.n)}</option>`).join('')}</optgroup>`:''}`;
 $('nextrows').innerHTML=[1,2,3,4].map(i=>`<div class="row2"><div class="f"><label for="n${i}d">Vol ${i} · date</label><input id="n${i}d" type="date"></div><div class="f"><label for="n${i}c">Vol ${i} · ville</label><input id="n${i}c" list="citiesl" maxlength="14" autocomplete="off"></div></div>`).join('')+`<datalist id="citiesl">${[...new Set(DEST.map(d=>d.city))].map(c=>`<option value="${esc(c)}">`).join('')}</datalist>`;
 function nextHints(){[1,2,3,4].forEach(i=>{const x=nextAuto(i);$('n'+i+'c').placeholder=x.city;$('n'+i+'d').title='Auto : '+p2(x.d.getDate())+'.'+p2(x.d.getMonth()+1)})}
+$('toplogo').src=LOGO_SVG;$('logosvg').href=LOGO_SVG;
+(()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=5648;c.height=1480;c.getContext('2d').drawImage(im,0,0,c.width,c.height);try{$('logopng').href=c.toDataURL('image/png')}catch(e){}};im.src=LOGO_SVG})();
 const ids=['dest','city','code','sound','date','flight','open','close','dj','mc','offer','n1d','n1c','n2d','n2c','n3d','n3c','n4d','n4c'];
 const checks=['offerOn','freeOn','idOn'];
 function load(){ids.forEach(i=>$(i).value=S[i]??'');checks.forEach(i=>$(i).checked=!!S[i])}
