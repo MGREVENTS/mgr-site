@@ -356,22 +356,21 @@ T.valise=(W,H)=>{const D=dest(),I=info(),sm=H<1500,f=foot();const ph=PHOTOS[D.k]
  <div class="abs" style="left:800px;top:878px;width:993px;height:169px;border:3px dashed #fff;box-sizing:border-box;padding:14px 20px;display:flex;justify-content:space-between;align-items:center;font-size:52px;line-height:1.32;color:#151515">
   <div>Le Duplex<br>Paris 16</div><div style="text-align:right">${I.dd} ${I.dm}<br>${lo(S.open)} - ${lo(S.close)}</div></div>
  ${S.idOn?`<div class="abs" style="right:128px;top:1050px;font-size:17px;letter-spacing:.2em;color:#333">ID REQUIRED · 18+</div>`:''}
- </div>`}const sh=ph?H*.38:H*(H<1200?.36:sm?.42:.5);const sw=sh*400/560;const st=ph?H*.30:(sm?H*.33:H*.27);
- return`<div class="fl" style="width:${W}px;height:${H}px;background:radial-gradient(ellipse at 50% 40%,#f1f2f2,#c3c8cb 75%,#aab0b4);color:#151515">${ph?`<img class="abs" src="${ph}" style="inset:0;width:100%;height:100%;object-fit:cover" alt="">`:''}
- <div class="abs ctr" style="top:${sm?40:80}px">
-  <div class="trk" style="font-size:26px;color:#7e1d1d;letter-spacing:.24em">${esc(S.sound||D.sound)}</div>
-  <div style="margin-top:16px">${logo(920,sm?126:150)}</div>
-  ${ph&&H<1500&&S.offerOn&&S.offer?'':`<div style="font-size:${sm?34:40}px;margin-top:16px;line-height:1.15">Your Tuesday rendez-vous<br>with the world</div>`}</div>
- ${ph?'':`<div class="abs" style="left:${(W-sw)/2}px;top:${st}px;width:${sw}px;height:${sh}px">${suitcase()}</div>`}
- ${S.offerOn&&S.offer?`<div class="abs ctr" style="top:${ph?(H<1500?232:st+sh+H*.012):st+sh*.16}px"><span style="display:inline-block;transform:rotate(-3deg);background:#0b0b0b;color:#ffb000;font:700 ${ofs(sm?52:64,760)}px 'JetBrains Mono',monospace;padding:8px 24px;text-shadow:0 0 12px rgba(255,176,0,.7);border-radius:6px;white-space:nowrap;box-shadow:0 10px 24px rgba(0,0,0,.35)">${esc(S.offer)}</span></div>`:''}
- <div class="abs" style="left:60px;right:60px;bottom:${sm?36:80}px">
-  <div style="text-align:center;font-size:28px;margin-bottom:14px" class="trk">On board · <b style="letter-spacing:.06em">${esc(djName())}</b></div>
-  <div style="background:#0d0d0d;color:#f2f2ee;border-radius:22px;padding:22px 30px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:20px;font-size:28px">
-   <div>Le Duplex<br><span style="opacity:.7">Paris 16</span></div>
-   <div style="text-align:center"><div class="trk" style="font-size:20px;opacity:.7">Flight ${esc(flightNo())}</div><div style="font-size:52px;font-weight:800;color:#ffb000">CDG → ${esc(S.code||D.code)}</div></div>
-   <div style="text-align:right">${I.dd} ${I.dm}<br><span style="opacity:.7">${I.hrs}</span></div></div>
-  ${f.map(x=>`<div style="text-align:center;font-size:21px;margin-top:10px;letter-spacing:.1em;color:#333">${x}</div>`).join('')}
- </div></div>`};
+ </div>`}
+  /* story et post : même composition que le Shotgun officiel, en vertical */
+  const lo=t=>fh(t).toLowerCase(),P=sm?{snd:26,sf:28,lg:80,lh:150,cd:248,ch:68,pl:50,ob:944,of:25,fr:982,ff:40,tk:1046,tf:44,bx:[1130,128],bf:40,id:1266}:{snd:60,sf:34,lg:120,lh:190,cd:340,ch:84,pl:60,ob:1352,of:28,fr:1402,ff:50,tk:1482,tf:58,bx:[1612,168],bf:52,id:1794};
+  const sh=H*.38,sw=sh*400/560,st=sm?H*.27:H*.25;
+  return`<div class="fl" style="width:${W}px;height:${H}px;background:linear-gradient(180deg,#b9bdc0,#d7dadc 55%,#cfd3d5);color:#151515">${ph?`<img class="abs" src="${ph}" style="inset:0;width:100%;height:100%;object-fit:cover" alt="">`:`<div class="abs" style="left:${(W-sw)/2}px;top:${st}px;width:${sw}px;height:${sh}px">${suitcase()}</div>`}
+  <div class="abs" style="left:40px;right:40px;top:${P.snd}px;text-align:center;font-size:${P.sf}px;letter-spacing:.2em;color:#8d1616;text-transform:uppercase;white-space:nowrap">${esc(S.sound||D.sound)}</div>
+  <div class="abs ctr" style="top:${P.lg}px">${logo(sm?620:760,P.lh/1.2)}</div>
+  <div class="abs" style="left:60px;right:60px;top:${P.cd}px;display:flex;justify-content:center;align-items:center;gap:14px">${flap('CDG',220,{h:P.ch,ratio:.66,gap:5})}<div style="display:grid;place-items:center;width:${P.pl+4}px;height:${P.pl+4}px">${plane(P.pl,'#151515')}</div>${flap((S.code||D.code||'').toUpperCase().slice(0,3),220,{h:P.ch,ratio:.66,gap:5,c:'#ffb000'})}</div>
+  ${S.offerOn&&S.offer?`<div class="abs ctr" style="top:${P.tk}px"><span style="display:inline-block;transform:rotate(-3deg);background:#0b0b0b;color:#ffb000;font:700 ${ofs(P.tf,820)}px 'JetBrains Mono',monospace;padding:10px 28px;text-shadow:0 0 12px rgba(255,176,0,.7);border-radius:6px;white-space:nowrap;box-shadow:0 10px 24px rgba(0,0,0,.35)">${esc(S.offer)}</span></div>`:''}
+  <div class="abs" style="left:30px;right:30px;top:${P.ob}px;text-align:center;font-size:${P.of}px;letter-spacing:.14em;text-transform:uppercase;color:#1b1b1b;white-space:nowrap">${esc(S.city||D.city)} · On board <b>${esc(djName())}</b></div>
+  ${S.freeOn?`<div class="abs" style="left:30px;right:30px;top:${P.fr}px;text-align:center;font-size:${P.ff}px;letter-spacing:.02em;color:#fff;white-space:nowrap;text-shadow:0 1px 8px rgba(0,0,0,.14)">FREE TICKETS BEFORE 00:30</div>`:''}
+  <div class="abs" style="left:70px;right:70px;top:${P.bx[0]}px;height:${P.bx[1]}px;border:3px dashed #fff;box-sizing:border-box;padding:12px 22px;display:flex;justify-content:space-between;align-items:center;font-size:${P.bf}px;line-height:1.3;color:#151515">
+   <div>Le Duplex<br>Paris 16</div><div style="text-align:right">${I.dd} ${I.dm}<br>${lo(S.open)} - ${lo(S.close)}</div></div>
+  ${S.idOn?`<div class="abs" style="right:76px;top:${P.id}px;font-size:${sm?16:18}px;letter-spacing:.2em;color:#333">ID REQUIRED · 18+</div>`:''}
+  </div>`};
 
 function suitcase(){return`<svg viewBox="0 0 400 560" width="100%" height="100%"><defs>
  <linearGradient id="gl" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".25" stop-color="#fff" stop-opacity=".12"/><stop offset=".8" stop-color="#fff" stop-opacity=".08"/><stop offset="1" stop-color="#fff" stop-opacity=".4"/></linearGradient>
