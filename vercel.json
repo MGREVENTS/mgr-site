@@ -85,10 +85,6 @@
       "destination": "https://planniflow-4jrm.vercel.app/salon-du-mariage?par=6&stand=1"
     },
     {
-      "source": "/check-in",
-      "destination": "/api/checkin"
-    },
-    {
       "source": "/app",
       "destination": "https://planniflow-4jrm.vercel.app/"
     },
@@ -100,10 +96,5 @@
       "source": "/:path*",
       "destination": "https://planniflow-4jrm.vercel.app/:path*"
     }
-  ],
-  "functions": {
-    "api/checkin.mjs": {
-      "includeFiles": "api/_checkin/app.html"
-    }
-  }
+  ]
 }
