@@ -81,6 +81,10 @@
       "destination": "/article.html"
     },
     {
+      "source": "/avis-soiree",
+      "destination": "/avis-soiree.html"
+    },
+    {
       "source": "/salon-du-mariage",
       "destination": "https://planniflow-4jrm.vercel.app/salon-du-mariage?par=6&stand=1"
     },

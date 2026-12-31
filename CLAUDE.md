@@ -55,6 +55,7 @@ statique** vers PlanniFlow :
 | URL | Servie par |
 |---|---|
 | `/`, `/mariage`, `/celebration`, `/blog`, `/blog/:slug`, `/mentions.html` | site statique (ce repo) |
+| `/avis-soiree` | site statique (ce repo), hors index : réponses en un clic des e-mails de retour de soirée, écrites dans Supabase (`avis_soirees`, `avis_desinscriptions`) |
 | `/api/lead`, `/api/catalogue-mariage` | fonctions serverless de **ce** repo |
 | `/salon-du-mariage` | **PlanniFlow** (l'ancienne page statique est dans `archive/`, non déployée — voir `.vercelignore`) |
 | tout le reste | **PlanniFlow** |
