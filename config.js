@@ -84,6 +84,21 @@ const SITE_CONFIG = {
     },
   ],
 
+  // ── NOS SOIRÉES (les marques de soirée de MGR) ──
+  // Pas de date, de prix ni de billetterie ici : le lien mène au compte
+  // Instagram de la soirée. Un nom de soirée s'écrit en toutes lettres, on ne
+  // redessine pas son logo.
+  soirees: [
+    { nom: "L'AFRODITE", photo: "assets/photos/soirees/afrodite.webp", lieu: "Fluctuart · Paris",
+      texte: "Afro house, afrobeats, amapiano et dancehall, au bord de la Seine.", instagram: "lafrodite.paris" },
+    { nom: "SAZON", photo: "assets/photos/soirees/sazon.webp", lieu: "Duplex Paris · Tous les mardis",
+      texte: "Le rendez-vous latino du mardi : reggaeton, perreo, dembow et baile funk.", instagram: "sazon_paris" },
+    { nom: "WHINE FORT", photo: "assets/photos/soirees/whine-fort.webp", lieu: "L'Indus · Morangis",
+      texte: "La soirée afro-caribéenne : dancehall, bouyon, shatta et hip-hop.", instagram: "whinefort" },
+    { nom: "NO MAMES", photo: "assets/photos/soirees/no-mames.webp", lieu: "L'Indus · Morangis",
+      texte: "La soirée latino urbaine. Quatre éditions au Duplex, retrouvez-nous maintenant à L'Indus.", instagram: "nomames_paris" },
+  ],
+
   // ── RÉALISATIONS (grandes photos, légendes concrètes) ──
   // `format` : "large" prend deux colonnes sur une grille de trois. L'ordre
   // compte : une grande + une petite, trois petites, une grande + une petite

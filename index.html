@@ -78,6 +78,7 @@
     </a>
     <nav class="nav-liens" aria-label="Navigation principale">
       <a href="#savoir-faire">Savoir-faire</a>
+      <a href="#soirees">Nos soirées</a>
       <a href="#realisations">Réalisations</a>
       <a href="#djs">Nos DJs</a>
     </nav>
@@ -86,6 +87,7 @@
   </div>
   <div class="nav-mobile" id="navMobile">
     <a href="#savoir-faire">Savoir-faire</a>
+    <a href="#soirees">Nos soirées</a>
     <a href="#realisations">Réalisations</a>
     <a href="#djs">Nos DJs</a>
     <a href="#projet" class="nav-cta">Votre projet</a>
@@ -123,6 +125,20 @@
       </div>
       <div class="onglets" role="tablist" aria-label="Type de projet" id="onglets"></div>
       <div id="panneaux"></div>
+    </div>
+  </section>
+
+  <!-- ── Nos soirées ──────────────────────────────────────────────────── -->
+  <section class="sec" id="soirees" aria-labelledby="titre-soirees">
+    <div class="wrap">
+      <div class="sec-tete">
+        <div>
+          <p class="eyebrow">Nos soirées</p>
+          <h2 id="titre-soirees">Les soirées signées MGR.</h2>
+        </div>
+        <p>Des rendez-vous que nous imaginons et faisons vivre avec les lieux, à Paris et en Essonne.</p>
+      </div>
+      <div class="soirees" id="grilleSoirees"></div>
     </div>
   </section>
 
@@ -314,6 +330,12 @@
   // Les boutons des panneaux préremplissent le type et mènent au formulaire.
   document.querySelectorAll('.panneau [data-type]').forEach(b => b.addEventListener('click', () => { choisirType(b.dataset.type); allerAuFormulaire(); }));
 
+  // ── Nos soirées ───────────────────────────────────────────────────────
+  $('#grilleSoirees').innerHTML = (C.soirees || []).map(s =>
+    `<article class="soiree">${photo(s.photo, `${s.nom} — ${s.lieu}`)}
+      <h3>${esc(s.nom)}</h3><p class="soiree-lieu">${esc(s.lieu)}</p><p>${esc(s.texte)}</p>
+      ${s.instagram ? `<a class="btn-ligne" href="https://instagram.com/${esc(s.instagram)}" target="_blank" rel="noopener" aria-label="${esc(s.nom)} sur Instagram">@${esc(s.instagram)}</a>` : ''}</article>`).join('');
+
   // ── Réalisations ──────────────────────────────────────────────────────
   $('#mosaique').innerHTML = (C.realisations || []).map(r =>
     photo(r.photo, `${r.lieu} — ${r.legende}`, `${esc(r.lieu)}<span>${esc(r.legende)}</span>`, r.format === 'large' ? 'large' : '')).join('');
@@ -414,7 +436,7 @@
   if ('IntersectionObserver' in window) {
     const liens = [...document.querySelectorAll('.nav-liens a')];
     const io = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) liens.forEach(a => a.toggleAttribute('aria-current', a.getAttribute('href') === '#' + en.target.id)); }), { rootMargin: '-40% 0px -55% 0px' });
-    ['savoir-faire', 'realisations', 'djs'].forEach(id => io.observe(document.getElementById(id)));
+    ['savoir-faire', 'soirees', 'realisations', 'djs'].forEach(id => io.observe(document.getElementById(id)));
   }
 })();
 </script>

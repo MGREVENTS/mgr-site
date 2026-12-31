@@ -17,6 +17,11 @@ Allow: /blog
 Allow: /mentions.html
 Allow: /salon-du-mariage
 Allow: /assets/
+# Tous les textes du site viennent de config.js : bloque, Google voit des pages vides.
+Allow: /config.js
+# Anciennes adresses WordPress : Google doit pouvoir lire leur redirection.
+Allow: /dj-
+Allow: /mgr-wedding-mgr-events
 Allow: /sitemap.xml
 Allow: /robots.txt
 Disallow: /
